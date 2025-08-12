@@ -1,5 +1,5 @@
 <?php
-$query = mysqli_query($koneksi, "SELECT * FROM users ORDER BY id DESC");
+$query = mysqli_query($koneksi, "SELECT * FROM users ORDER BY id DESC"); //DECS => itu untuk mengurutkan data dari yang terbaru
 $rows = mysqli_fetch_all($query, MYSQLI_ASSOC);
 ?>
 

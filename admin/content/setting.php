@@ -2,6 +2,9 @@
 //jika data setting sudah ada maka update data tersebut
 //selain itu kalo blm ada maka insert data
 
+$querySetting = mysqli_query($koneksi, "SELECT * FROM settings LIMIT 1"); //LIMIT 1 adalah data yang dimaksudkan hanya 1
+$row = mysqli_fetch_assoc($querySetting);
+
 if (isset($_POST['simpan'])) {
     $email = $_POST['email'];
     $phone = $_POST['phone'];
@@ -11,12 +14,34 @@ if (isset($_POST['simpan'])) {
     $twitter = $_POST['twitter'];
     $linkedin = $_POST['linkedin'];
 
-    $querySetting = mysqli_query($koneksi, "SELECT * FROM settings LIMIT 1"); //LIMIT 1 adalah data yang dimaksudkan hanya 1
-    if (mysqli_num_rows($querySetting) > 0) {
+    //jika gambar terupload
+    if (!empty($_FILES['logo']['name'])) {
+        $logo = $_FILES['logo']['name'];
+        $path = "uploads/";
+        if (!is_dir($path))
+            mkdir($path); //mkdir itu untuk memebuat folder jika belum ada //is_dir itu untuk mengecek apakah folder sudah ada atau belum
+
+        $logo_name = time() . "-" . basename($logo);
+        $target_files = $path . $logo_name;
+        if (move_uploaded_file($_FILES['logo']['tmp_name'], $target_files)) {
+            //jika gambarnya ada maka gambar sebelumnya akan di ganti oleh gambar baru
+            if (!empty($row['logo'])) {
+                unlink($path . $row['logo']); //unlink untuk menghapus file
+
+            }
+
+        }
+    }
+
+
+    if ($row) {
         //update 
-        $row = mysqli_fetch_assoc($querySetting);
+
         $id_setting = $row['id'];
-        $update = mysqli_query($koneksi, "UPDATE settings SET email='$email', phone='$phone', address='$address',ig='$ig', fb='$fb', twitter= '$twitter',linkedin='$linkedin'");
+        $update = mysqli_query($koneksi, "UPDATE settings SET email='$email', phone='$phone',logo='$logo_name', address='$address',ig='$ig', fb='$fb', twitter= '$twitter',linkedin='$linkedin'");
+        if ($update) {
+            header("location:?page=setting&ubah=berhasil");
+        }
     } else {
         //insert
         $insert = mysqli_query($koneksi, "INSERT INTO settings (email,phone, address, ig, fb, twitter,linkedin) VALUES ('$email', '$phone', '$address', '$ig', '$fb', '$twitter','$linkedin')");
@@ -26,8 +51,8 @@ if (isset($_POST['simpan'])) {
 
     }
 }
-$querySetting = mysqli_query($koneksi, "SELECT * FROM settings LIMIT 1");
-$row = mysqli_fetch_assoc($querySetting);
+
+
 ?>
 
 
@@ -78,6 +103,8 @@ $row = mysqli_fetch_assoc($querySetting);
                             </div>
                             <div class="col-sm-6">
                                 <input type="file" name="logo" id="" class="form-control">
+                                <img class="mt-2" src="uploads/<?php echo isset($row['logo']) ? $row['logo'] : '' ?>"
+                                    alt="" width="100">
                             </div>
                         </div>
                         <div class="mb-3 row">
