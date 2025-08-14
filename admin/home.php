@@ -26,6 +26,9 @@ if (empty($_SESSION['ID_USER'])) {
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.js"></script>
 
+    <script src="assets/js/tags.js"></script>
+    <link rel="stylesheet" href="assets/js/tagify/tagify.css">
+
     <!-- =======================================================
   * Template Name: NiceAdmin
   * Template URL: https://bootstrapmade.com/nice-admin-bootstrap-admin-html-template/
@@ -67,7 +70,14 @@ if (empty($_SESSION['ID_USER'])) {
 
     <!-- JS -->
     <?php include 'inc/js.php'; ?>
+    <script src="assets/js/tagify/tagify.js"></script>
     <script>
+        let input = document.querySelector('#tags');
+        new Tagify(input)
+    </script>
+    <script>
+        // $('#tags').inputTags();
+
         $('#summernote').summernote();
         $('#summernote').summernote({
             placeholder: 'Hello stand alone ui',

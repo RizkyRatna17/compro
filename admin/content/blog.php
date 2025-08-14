@@ -1,5 +1,5 @@
 <?php
-//JOIN
+//JOIN untuk menggabungkan tabel
 $query = mysqli_query($koneksi, "SELECT categories.name, blogs. * FROM blogs JOIN categories ON categories.id = blogs.id_category ORDER BY blogs.id DESC"); //DECS => itu untuk mengurutkan data dari yang terbaru
 
 $rows = mysqli_fetch_all($query, MYSQLI_ASSOC);

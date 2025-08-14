@@ -25,7 +25,10 @@ if (isset($_GET['delete'])) {
 if (isset($_POST['simpan'])) {
     $title = $_POST['title'];
     $content = $_POST['content'];
-    $is_active = $_POST['is_active'];
+    $is_active = $_POST['is_active']; // $_POST artinya diinput manual dari user lewat form
+    $penulis = $_SESSION['NAME']; //mengambil dari data login yang tersimpan di session 
+    $id_category = $_POST['id_category'];
+    $tags = $_POST['tags'];
 
     if (!empty($_FILES['image']['name'])) {
         $image = $_FILES['image']['name'];
@@ -50,21 +53,24 @@ if (isset($_POST['simpan'])) {
             }
         } else {
             echo "ekstitensi tidak ditemukan";
-            die();
+            die;
         }
+        $update = "UPDATE blogs SET title='$title', content='$content',is_active='$is_active', image='$image_name' , penulis='$penulis', id_category='$id_category',tags='$tags' WHERE id='$id'";
+    } else {
+        $update = "UPDATE blogs SET title='$title', content='$content',is_active='$is_active', penulis='$penulis', id_category='$id_category',tags='$tags' WHERE id='$id'";
     }
 
     //ini query update
     if ($id) {
 
-        $update = mysqli_query($koneksi, "UPDATE blog SET title='$title', content='$content',is_active='$is_active',  image='$image_name' WHERE id='$id'");
+        $update = mysqli_query($koneksi, $update);
         if ($update) {
             header("location:?page=blog&ubah=berhasil");
         }
     } else {
 
-        $insert = mysqli_query($koneksi, "INSERT INTO blog (title, content, is_active, image)
-        VALUES('$title', '$content','$is_active', '$image_name')");
+        $insert = mysqli_query($koneksi, "INSERT INTO blogs (id_category, title, content, is_active, image, penulis, tags)
+        VALUES('$id_category', '$title', '$content','$is_active', '$image_name','$penulis','$tags')");
         if ($insert) {
             header("location:?page=blog&tambah=berhasil");
         }
@@ -91,7 +97,7 @@ $rowCategories = mysqli_fetch_all($queryCategories, MYSQLI_ASSOC);
                         <h5 class="card-title"><?php echo $title ?></h5>
                         <div class="mb-3">
                             <label for="" class="form-label">Gambar</label>
-                            <input type="file" name="image" required>
+                            <input type="file" name="image">
                             <small>)*Size 1920*1088</small>
                         </div>
                         <div class="mb-3">
@@ -111,15 +117,21 @@ $rowCategories = mysqli_fetch_all($queryCategories, MYSQLI_ASSOC);
                             <input type="text" class="form-control" name="title" placeholder="Masukkan judul blog"
                                 required value="<?php echo ($id) ? $rowEdit['title'] : '' ?>">
                         </div>
-                        <div class="mb-3">
+                        <!-- <div class="mb-3">
                             <label for="" class="form-label">Penulis</label>
                             <input type="text" class="form-control" name="title" placeholder="Masukkan judul blog"
-                                required value="<?php echo ($id) ? $rowEdit['title'] : '' ?>">
-                        </div>
+                                required value="">
+                        </div> -->
                         <div class="mb-3">
                             <label for="" class="form-label">Isi</label>
                             <textarea name="content" id="summernote"
                                 class="form-control"><?php echo ($id) ? $rowEdit['content'] : '' ?></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="" class="form-label">Tags</label>
+                            <input type="text" id="tags" name="tags" class="form-control"
+                                placeholder="Masukkan tags, pisahkan dengan koma (,)"
+                                value='<?php echo ($id && !empty($rowEdit["tags"])) ? json_encode(json_decode($rowEdit["tags"])) : '' ?>'>
                         </div>
 
                         <!-- <div class="mb-3">
