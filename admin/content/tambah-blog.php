@@ -76,7 +76,7 @@ if (isset($_POST['simpan'])) {
         }
     }
 }
-$queryCategories = mysqli_query($koneksi, "SELECT * FROM categories ORDER BY id DESC");
+$queryCategories = mysqli_query($koneksi, "SELECT * FROM categories WHERE type='blog' ORDER BY id DESC");
 $rowCategories = mysqli_fetch_all($queryCategories, MYSQLI_ASSOC);
 
 ?>
